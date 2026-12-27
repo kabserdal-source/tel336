@@ -1,0 +1,25 @@
+name: Schrift holen
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  schrift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Archivo aus dem npm-Paket holen und pruefen
+        run: |
+          npm pack @fontsource-variable/archivo@6.0.1
+          tar -xzf fontsource-variable-archivo-6.0.1.tgz
+          echo "fe06a07fa5d6ad1ab36d05f53a9eea94ef00b4f8e936a56e8f8e1556c00e6c31  package/files/archivo-latin-wght-normal.woff2" | sha256sum -c -
+          mkdir -p fonts
+          cp package/files/archivo-latin-wght-normal.woff2 fonts/archivo.woff2
+          cp package/LICENSE fonts/LICENSE.txt
+          rm -rf package fontsource-variable-archivo-6.0.1.tgz
+      - name: Einchecken
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fonts
+          git commit -m "Schrift Archivo hinzufuegen"
+          git push
